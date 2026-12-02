@@ -2167,5 +2167,29 @@ export const commitLog: CommitEntry[] = [
     shortHash: "64fe3c5",
     committedAt: "2026-11-14",
     summary: "chore: release opus-react@0.20.3",
+  },
+  {
+    hash: "2314c6b3a8f5e8e47392356cd42e8a33bd3c0c6d",
+    shortHash: "2314c6b",
+    committedAt: "2026-11-14",
+    summary: "fix: put the 0.19 and 0.20 releases back in the release history",
+  },
+  {
+    hash: "840c1c8a31cbec6ee0d7c7ec958f9972e28b526c",
+    shortHash: "840c1c8",
+    committedAt: "2026-11-14",
+    summary: "chore: consume opus-react 0.20.3 in the site",
+  },
+  {
+    hash: "107897ae54587d066025e6f38fbfb0ba1c343409",
+    shortHash: "107897a",
+    committedAt: "2026-11-14",
+    summary: "chore: refresh the repository statistics shown on the site",
+  },
+  {
+    hash: "37132206557e508161a1b5761f1a6bcd1df1b590",
+    shortHash: "3713220",
+    committedAt: "2026-12-02",
+    summary: "feat: give the notification centre a delete action and widget background toggle",
   }
 ].reverse();
