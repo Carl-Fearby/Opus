@@ -4026,6 +4026,7 @@ ${columnMarkup}
       const props = [
         formatExpressionProp("columns", "columns"),
         formatExpressionProp("rows", "rows"),
+        formatExpressionProp("rowHeader", '{ key: "team" }'),
         formatStringProp("caption", s.caption),
         ...(s.density !== "comfortable"
           ? [formatStringProp("density", s.density)]

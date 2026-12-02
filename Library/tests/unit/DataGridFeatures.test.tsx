@@ -39,7 +39,7 @@ describe("DataGrid sorting of rich cell content", () => {
       { id: "3", values: { team: "Team three", name: "Review project", status: <StatusPill>Review</StatusPill> } },
     ];
 
-    render(<DataGrid columns={pillColumns} rows={pillRows} />);
+    render(<DataGrid columns={pillColumns} rowHeader={{ key: "team" }} rows={pillRows} />);
     expect(rowLabels()).toEqual(["Team one", "Team two", "Team three"]);
 
     fireEvent.click(screen.getByRole("button", { name: "Sort by Status" }));
@@ -59,7 +59,7 @@ describe("DataGrid sorting of rich cell content", () => {
       { id: "2", values: { team: "Team two", name: "Second", status: <LabelBadge label="Approved" /> } },
     ];
 
-    render(<DataGrid columns={badgeColumns} rows={badgeRows} />);
+    render(<DataGrid columns={badgeColumns} rowHeader={{ key: "team" }} rows={badgeRows} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Sort by Status" }));
     expect(rowLabels()).toEqual(["Team two", "Team one"]);
@@ -88,6 +88,18 @@ describe("DataGrid sorting of rich cell content", () => {
 });
 
 describe("DataGrid column management", () => {
+  it("renders only the columns it is given", () => {
+    render(<DataGrid columns={columns} rows={rows} />);
+
+    expect(screen.getAllByRole("columnheader").map((cell) => cell.textContent)).toEqual([
+      "Name",
+      "Owner",
+      "Status",
+    ]);
+    expect(screen.queryByRole("columnheader", { name: /Team/ })).not.toBeInTheDocument();
+    expect(screen.queryAllByRole("rowheader")).toHaveLength(0);
+  });
+
   it("hides and restores columns from the Columns menu", () => {
     render(<DataGrid caption="Projects" columnManager columns={columns} rows={rows} />);
 

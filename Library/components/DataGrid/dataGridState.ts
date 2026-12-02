@@ -29,7 +29,7 @@ export type DataGridSaveState = boolean | string | DataGridSaveStateOptions;
 export const DATA_GRID_STATE_VERSION = 1;
 export const DATA_GRID_STATE_PREFIX = "opus-datagrid";
 export const DATA_GRID_DEFAULT_COLUMN_WIDTH = 130;
-export const DATA_GRID_TEAM_COLUMN_WIDTH = 180;
+export const DATA_GRID_ROW_HEADER_COLUMN_WIDTH = 180;
 
 /** Defensive floor when a column has no measured minimum. */
 const FALLBACK_MIN_COLUMN_WIDTH = 48;

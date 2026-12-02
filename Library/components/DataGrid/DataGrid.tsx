@@ -27,7 +27,7 @@ import {
 import { buildPivotGrid, type DataGridPivotConfig } from "./dataGridPivot";
 import {
   DATA_GRID_DEFAULT_COLUMN_WIDTH,
-  DATA_GRID_TEAM_COLUMN_WIDTH,
+  DATA_GRID_ROW_HEADER_COLUMN_WIDTH,
   fitDataGridColumnWidths,
   readDataGridState,
   resolveDataGridStateKey,
@@ -49,6 +49,10 @@ export type DataGridColumn = {
 };
 
 export type DataGridRowHeaderColumn = {
+  /** Column key whose cells become the sticky row-header cell. */
+  key: string;
+  /** Header label used when the key is not one of `columns`. */
+  label?: string;
   filterable?: boolean;
   resizable?: boolean;
   sortable?: boolean;
@@ -103,6 +107,11 @@ type DataGridProps = {
   onExpandedChange?: (ids: string[]) => void;
   onLoadMore?: () => void;
   pivot?: DataGridPivotConfig;
+  /**
+   * Promotes one column key to the sticky row-header cell. The grid stays
+   * column agnostic: it never adds a column of its own, and without this prop
+   * it renders exactly the `columns` it is given.
+   */
   rowHeader?: DataGridRowHeaderColumn;
   rowHeight?: number;
   rows: DataGridRow[];
@@ -160,7 +169,7 @@ const DEFAULT_VIEWPORT = 360;
 const OVERSCAN = 6;
 
 function resolveColumnFeatures(
-  column: DataGridColumn | DataGridRowHeaderColumn | undefined,
+  column: { filterable?: boolean; resizable?: boolean; sortable?: boolean } | undefined,
 ) {
   return {
     filterable: column?.filterable === true,
@@ -184,8 +193,12 @@ function getMinColumnWidth(sortable: boolean, hasMenu: boolean, density: TableDe
   return width;
 }
 
-function rowTeamValue(row: DataGridRow): string {
-  return getRowCellText(row, "team");
+function getRowHeaderContent(row: DataGridRow, key: string | undefined): ReactNode {
+  return key === undefined ? null : row.values[key] ?? row.label;
+}
+
+function getRowHeaderText(row: DataGridRow, key: string | undefined): string {
+  return (key === undefined ? "" : getRowCellText(row, key)) || row.label || row.id;
 }
 
 function isNumericValue(value: string) {
@@ -306,29 +319,28 @@ export function DataGrid({
   const activeColumns = pivotResult?.columns ?? columns;
   const activeRows = pivotResult?.rows ?? rows;
 
-  const hasTeamColumn = activeColumns.some((column) => column.key === "team");
-  const gridColumns = useMemo(
-    () =>
-      hasTeamColumn
-        ? activeColumns
-        : [{ key: "team", label: t("dataGrid.teamColumn", "Team"), align: "left" as const }, ...activeColumns],
-    [activeColumns, hasTeamColumn, t],
-  );
+  // Exactly the caller's columns: the grid declares nothing of its own.
+  const rowHeaderKey = rowHeader?.key;
+  const hasRowHeader = rowHeaderKey !== undefined;
+  const rowHeaderInColumns =
+    rowHeaderKey !== undefined && activeColumns.some((column) => column.key === rowHeaderKey);
+  const leadingRowHeader = hasRowHeader && !rowHeaderInColumns;
+  const gridColumns = activeColumns;
   const dataColumns = useMemo(
-    () => gridColumns.filter((column) => column.key !== "team"),
-    [gridColumns],
+    () => gridColumns.filter((column) => column.key !== rowHeaderKey),
+    [gridColumns, rowHeaderKey],
   );
   const resolvedColumnVisibility = columnVisibility ?? internalColumnVisibility;
   const visibleGridColumns = useMemo(
     () =>
       gridColumns.filter(
-        (column) => column.key === "team" || resolvedColumnVisibility[column.key] !== false,
+        (column) => column.key === rowHeaderKey || resolvedColumnVisibility[column.key] !== false,
       ),
-    [gridColumns, resolvedColumnVisibility],
+    [gridColumns, resolvedColumnVisibility, rowHeaderKey],
   );
   const visibleDataColumns = useMemo(
-    () => visibleGridColumns.filter((column) => column.key !== "team"),
-    [visibleGridColumns],
+    () => visibleGridColumns.filter((column) => column.key !== rowHeaderKey),
+    [visibleGridColumns, rowHeaderKey],
   );
   const selectedViewId = activeViewId ?? internalActiveViewId;
   const showToolbar = columnManager || Boolean(views?.length);
@@ -336,24 +348,31 @@ export function DataGrid({
     const features: Record<string, { filterable: boolean; resizable: boolean; sortable: boolean }> = {};
 
     for (const column of gridColumns) {
-      const config = column.key === "team" && !hasTeamColumn ? rowHeader : column;
+      const config =
+        column.key === rowHeaderKey && rowHeader
+          ? {
+              filterable: rowHeader.filterable ?? column.filterable,
+              resizable: rowHeader.resizable ?? column.resizable,
+              sortable: rowHeader.sortable ?? column.sortable,
+            }
+          : column;
       features[column.key] = resolveColumnFeatures(config);
     }
 
     return features;
-  }, [gridColumns, hasTeamColumn, rowHeader]);
+  }, [gridColumns, rowHeader, rowHeaderKey]);
 
   const columnWidthDefaults = useMemo(() => {
     const defaults: Record<string, number> = {};
 
     for (const column of visibleGridColumns) {
-      defaults[column.key] = column.key === "team"
-        ? DATA_GRID_TEAM_COLUMN_WIDTH
+      defaults[column.key] = column.key === rowHeaderKey
+        ? DATA_GRID_ROW_HEADER_COLUMN_WIDTH
         : DATA_GRID_DEFAULT_COLUMN_WIDTH;
     }
 
     return defaults;
-  }, [visibleGridColumns]);
+  }, [rowHeaderKey, visibleGridColumns]);
 
   const columnMinWidths = useMemo(() => {
     const mins: Record<string, number> = {};
@@ -466,8 +485,7 @@ export function DataGrid({
               return true;
             }
 
-            const value =
-              column.key === "team" ? rowTeamValue(row) : getRowCellText(row, column.key);
+            const value = getRowCellText(row, column.key);
             return value.toLowerCase().includes(filter);
           }),
         )
@@ -476,8 +494,8 @@ export function DataGrid({
             return 0;
           }
 
-          const aValue = sort.key === "team" ? rowTeamValue(a) : getRowCellText(a, sort.key);
-          const bValue = sort.key === "team" ? rowTeamValue(b) : getRowCellText(b, sort.key);
+          const aValue = getRowCellText(a, sort.key);
+          const bValue = getRowCellText(b, sort.key);
           const result = compareValues(aValue, bValue);
 
           return sort.direction === "ascending" ? result : -result;
@@ -834,7 +852,7 @@ export function DataGrid({
       columnWidths[key]
       ?? measuredWidth
       ?? widthFromCell
-      ?? (key === "team" ? DATA_GRID_TEAM_COLUMN_WIDTH : DATA_GRID_DEFAULT_COLUMN_WIDTH);
+      ?? (key === rowHeaderKey ? DATA_GRID_ROW_HEADER_COLUMN_WIDTH : DATA_GRID_DEFAULT_COLUMN_WIDTH);
 
     const dragState: ResizeState = {
       key,
@@ -892,7 +910,7 @@ export function DataGrid({
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", finishResize);
     window.addEventListener("pointercancel", finishResize);
-  }, [closeHeaderMenu, columnFeatures, columnWidths, commitColumnWidths, density]);
+  }, [closeHeaderMenu, columnFeatures, columnWidths, commitColumnWidths, density, rowHeaderKey]);
 
   const handleBodyPointerDown = useCallback((event: PointerEvent<HTMLTableSectionElement>) => {
     const cell = (event.target as HTMLElement).closest<HTMLTableCellElement>(
@@ -963,7 +981,7 @@ export function DataGrid({
     applyView(activeViewId);
   }, [activeViewId, applyView]);
 
-  const colSpan = visibleGridColumns.length;
+  const colSpan = visibleGridColumns.length + (leadingRowHeader ? 1 : 0);
 
   const virtualWindow = useMemo(() => {
     if (!virtualized) {
@@ -992,47 +1010,55 @@ export function DataGrid({
     const { row, depth, expandable, expanded, hasChildren } = entry;
     const detailOpen = masterDetail && detailIds.has(row.id);
     const showTreeToggle = layout === "tree" && expandable;
+    const rowHeaderWidth = rowHeaderKey ? renderedColumnWidths[rowHeaderKey] : undefined;
+    const rowHeaderStyle = rowHeaderWidth
+      ? { minWidth: rowHeaderWidth, width: rowHeaderWidth }
+      : leadingRowHeader
+        ? { minWidth: DATA_GRID_ROW_HEADER_COLUMN_WIDTH, width: DATA_GRID_ROW_HEADER_COLUMN_WIDTH }
+        : undefined;
 
     return (
       <Fragment key={row.id}>
         <tr data-row-kind="data">
-          <th
-            className={styles.rowHeader}
-            scope="row"
-            style={
-              renderedColumnWidths.team
-                ? { width: renderedColumnWidths.team, minWidth: renderedColumnWidths.team }
-                : undefined
-            }
-          >
-            <span className={styles.rowHeaderInner} style={{ paddingLeft: depth * 14 }}>
-              {masterDetail ? (
-                <button
-                  aria-expanded={detailOpen}
-                  aria-label={detailOpen ? `Hide details for ${rowTeamValue(row)}` : `Show details for ${rowTeamValue(row)}`}
-                  className={styles.expandButton}
-                  onClick={() => toggleDetail(row.id)}
-                  type="button"
-                >
-                  <FontAwesomeIcon className={styles.chevron} icon={detailOpen ? faChevronDown : faChevronRight} />
-                </button>
-              ) : null}
-              {showTreeToggle ? (
-                <button
-                  aria-expanded={expanded}
-                  aria-label={expanded ? `Collapse ${rowTeamValue(row)}` : `Expand ${rowTeamValue(row)}`}
-                  className={styles.expandButton}
-                  onClick={() => toggleTreeExpand(row.id)}
-                  type="button"
-                >
-                  <FontAwesomeIcon className={styles.chevron} icon={expanded ? faChevronDown : faChevronRight} />
-                </button>
-              ) : layout === "tree" && !hasChildren ? (
-                <span aria-hidden="true" className={styles.expandSpacer} />
-              ) : null}
-              <span className={styles.rowHeaderLabel}>{row.values.team ?? row.label}</span>
-            </span>
-          </th>
+          {hasRowHeader ? (
+            <th className={styles.rowHeader} scope="row" style={rowHeaderStyle}>
+              <span className={styles.rowHeaderInner} style={{ paddingLeft: depth * 14 }}>
+                {masterDetail ? (
+                  <button
+                    aria-expanded={detailOpen}
+                    aria-label={
+                      detailOpen
+                        ? `Hide details for ${getRowHeaderText(row, rowHeaderKey)}`
+                        : `Show details for ${getRowHeaderText(row, rowHeaderKey)}`
+                    }
+                    className={styles.expandButton}
+                    onClick={() => toggleDetail(row.id)}
+                    type="button"
+                  >
+                    <FontAwesomeIcon className={styles.chevron} icon={detailOpen ? faChevronDown : faChevronRight} />
+                  </button>
+                ) : null}
+                {showTreeToggle ? (
+                  <button
+                    aria-expanded={expanded}
+                    aria-label={
+                      expanded
+                        ? `Collapse ${getRowHeaderText(row, rowHeaderKey)}`
+                        : `Expand ${getRowHeaderText(row, rowHeaderKey)}`
+                    }
+                    className={styles.expandButton}
+                    onClick={() => toggleTreeExpand(row.id)}
+                    type="button"
+                  >
+                    <FontAwesomeIcon className={styles.chevron} icon={expanded ? faChevronDown : faChevronRight} />
+                  </button>
+                ) : layout === "tree" && !hasChildren ? (
+                  <span aria-hidden="true" className={styles.expandSpacer} />
+                ) : null}
+                <span className={styles.rowHeaderLabel}>{getRowHeaderContent(row, rowHeaderKey)}</span>
+              </span>
+            </th>
+          ) : null}
           {visibleDataColumns.map((column) => (
             <td
               data-align={column.align ?? "left"}
@@ -1173,6 +1199,9 @@ export function DataGrid({
           <table className={styles.grid}>
             {caption ? <caption className={styles.visuallyHidden}>{caption}</caption> : null}
             <colgroup>
+              {leadingRowHeader ? (
+                <col key="row-header" style={{ width: DATA_GRID_ROW_HEADER_COLUMN_WIDTH }} />
+              ) : null}
               {visibleGridColumns.map((column) => (
                 <col
                   key={column.key}
@@ -1182,6 +1211,11 @@ export function DataGrid({
             </colgroup>
             <thead>
               <tr>
+                {leadingRowHeader ? (
+                  <th className={styles.corner} scope="col">
+                    {rowHeader?.label ?? ""}
+                  </th>
+                ) : null}
                 {visibleGridColumns.map((column) => (
                   <th
                     aria-sort={
@@ -1191,7 +1225,7 @@ export function DataGrid({
                           : "none"
                         : undefined
                     }
-                    className={column.key === "team" ? styles.corner : undefined}
+                    className={column.key === rowHeaderKey ? styles.corner : undefined}
                     data-column-resizable={columnFeatures[column.key].resizable}
                     data-filter-active={Boolean(filters[column.key]?.trim())}
                     data-menu-open={openMenu?.key === column.key}
@@ -1218,7 +1252,7 @@ export function DataGrid({
                         }
 
                         openHeaderMenu({
-                          align: column.key === "team" ? "left" : "right",
+                          align: column.key === rowHeaderKey ? "left" : "right",
                           button,
                           key: column.key,
                           label: column.label,
@@ -1252,7 +1286,7 @@ export function DataGrid({
                   <th className={styles.rowHeader} scope="row">
                     {t("dataGrid.noRows", "No rows")}
                   </th>
-                  <td className={styles.empty} colSpan={Math.max(visibleDataColumns.length, 1)}>
+                  <td className={styles.empty} colSpan={Math.max(colSpan - 1, 1)}>
                     {t("dataGrid.noMatchingRows", "No matching rows.")}
                   </td>
                 </tr>
