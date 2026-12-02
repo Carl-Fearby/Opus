@@ -2672,6 +2672,7 @@ function DataGridPreview({
           : undefined
       }
       pivot={s.layout === "pivot" ? dataGridPivotConfig : undefined}
+      rowHeader={{ key: "team" }}
       rows={baseRows}
       stickyFirstColumn={s.stickyFirstColumn}
       stickyHeader={s.stickyHeader}

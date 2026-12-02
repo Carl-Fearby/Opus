@@ -2191,5 +2191,23 @@ export const commitLog: CommitEntry[] = [
     shortHash: "3713220",
     committedAt: "2026-12-02",
     summary: "feat: give the notification centre a delete action and widget background toggle",
+  },
+  {
+    hash: "73fb2cee51f6dd2e9ebbc16ec82391467ab396df",
+    shortHash: "73fb2ce",
+    committedAt: "2026-12-02",
+    summary: "chore: sync the notification centre controls into the site",
+  },
+  {
+    hash: "25414846996c67c591a4ad0eac3dabbdff6b5945",
+    shortHash: "2541484",
+    committedAt: "2026-12-02",
+    summary: "feat: promote a data grid column to the sticky row header",
+  },
+  {
+    hash: "855db788c458a9221ebed3ad6af6dac931f8715b",
+    shortHash: "855db78",
+    committedAt: "2026-12-02",
+    summary: "chore: release opus-react@0.20.4",
   }
 ].reverse();
