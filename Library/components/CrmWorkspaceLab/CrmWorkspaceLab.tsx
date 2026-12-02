@@ -517,29 +517,49 @@ function TimelineLayout({ rows, onAction }: { rows: Row[]; onAction: (action: st
 
 function FeedLayout({ rows, onAction }: { rows: Row[]; onAction: (action: string) => void }) {
   const { t } = useOpusI18n();
+  const [dismissed, setDismissed] = useState<string[]>([]);
+  const visible = rows.filter((row) => !dismissed.includes(row.id));
+
+  const dismiss = (row: Row) => {
+    setDismissed((current) => (current.includes(row.id) ? current : [...current, row.id]));
+    onAction(`Delete ${row.primary}`);
+  };
+
   return (
     <div className={styles.feed} aria-label={t("crm.notifications", "Notifications")}>
-      {rows.map((row) => (
-        <button
+      {visible.map((row) => (
+        <div
           className={styles.feedItem}
           data-unread={row.status === "Unread" ? "true" : "false"}
           key={row.id}
-          onClick={() => onAction(`Open ${row.primary}`)}
-          type="button"
         >
-          <span className={styles.feedIcon}>
-            <CatalogIcon iconName={row.icon ?? "bell"} />
-          </span>
-          <div className={styles.feedBody}>
-            <Heading level={3} size={100}>{row.primary}</Heading>
-            <Text size={200}>{row.secondary}</Text>
-            <small>{row.meta}</small>
-          </div>
-          <span className={styles.feedBadge}>
-            <Badge label={row.status} size="sm" tone={statusTone(row.status)} />
-          </span>
-          <RowChevron />
-        </button>
+          <button
+            className={styles.feedOpen}
+            onClick={() => onAction(`Open ${row.primary}`)}
+            type="button"
+          >
+            <span className={styles.feedIcon}>
+              <CatalogIcon iconName={row.icon ?? "bell"} />
+            </span>
+            <div className={styles.feedBody}>
+              <Heading level={3} size={100}>{row.primary}</Heading>
+              <Text size={200}>{row.secondary}</Text>
+              <small>{row.meta}</small>
+            </div>
+            <span className={styles.feedBadge}>
+              <Badge label={row.status} size="sm" tone={statusTone(row.status)} />
+            </span>
+          </button>
+          <button
+            aria-label={`${t("dialog.delete", "Delete")}: ${row.primary}`}
+            className={styles.feedDelete}
+            title={t("dialog.delete", "Delete")}
+            onClick={() => dismiss(row)}
+            type="button"
+          >
+            <CatalogIcon iconName="trash" />
+          </button>
+        </div>
       ))}
     </div>
   );
@@ -905,9 +925,13 @@ function Body({
   }
 }
 
-export type CrmWorkspaceLabProps = { variant: CrmWorkspaceLabVariant; onAction?: (action: string) => void };
+export type CrmWorkspaceLabProps = {
+  variant: CrmWorkspaceLabVariant;
+  onAction?: (action: string) => void;
+  widgetBackground?: boolean;
+};
 
-export function CrmWorkspaceLab({ variant, onAction }: CrmWorkspaceLabProps) {
+export function CrmWorkspaceLab({ variant, onAction, widgetBackground = true }: CrmWorkspaceLabProps) {
   const definition = definitions[variant];
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
@@ -915,12 +939,8 @@ export function CrmWorkspaceLab({ variant, onAction }: CrmWorkspaceLabProps) {
     onAction?.(action);
   };
 
-  return (
-    <DashboardContentContainer
-      className={styles.root}
-      data-component={`lab-${variant}`}
-      width="full"
-    >
+  const content = (
+    <>
       <WorkspaceHeader
         action={definition.action}
         actionIcon={definition.actionIcon}
@@ -939,6 +959,24 @@ export function CrmWorkspaceLab({ variant, onAction }: CrmWorkspaceLabProps) {
           setSelected((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]))
         }
       />
+    </>
+  );
+
+  if (!widgetBackground) {
+    return (
+      <div className={styles.flatRoot} data-component={`lab-${variant}`}>
+        {content}
+      </div>
+    );
+  }
+
+  return (
+    <DashboardContentContainer
+      className={styles.root}
+      data-component={`lab-${variant}`}
+      width="full"
+    >
+      {content}
     </DashboardContentContainer>
   );
 }

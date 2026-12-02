@@ -1009,7 +1009,9 @@ export const defaultSettings: ControlSettingsBySlug = {
   "lab-company-directory": {},
   "lab-sales-pipeline": {},
   "lab-task-workspace": {},
-  "lab-notification-centre": {},
+  "lab-notification-centre": {
+    showWidgetBackground: true,
+  },
   "lab-document-manager": {},
   "lab-product-catalogue": {},
   "lab-quotation-builder": {},

@@ -5,6 +5,20 @@
   padding: 6px 8px;
 }
 
+/* Widget background off: no panel surface, just the workspace content. */
+.flatRoot {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--opus-text);
+}
+
 .header,
 .toolbar,
 .row,
@@ -365,18 +379,56 @@ button:focus-visible .openChevron {
 
 .feedItem {
   display: grid;
-  grid-template-columns: 1.25rem minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
-  column-gap: 8px;
-  row-gap: 0;
+  column-gap: 4px;
   padding: 6px 8px;
   border: 1px solid var(--opus-surface-border, var(--opus-border));
   border-radius: var(--opus-control-radius, 8px);
   background: var(--opus-surface-fill, color-mix(in srgb, var(--opus-panel) 94%, transparent));
   color: var(--opus-surface-text, inherit);
+}
+
+.feedOpen {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 8px;
+  row-gap: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
   cursor: pointer;
   font: inherit;
   text-align: left;
+}
+
+.feedDelete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin-top: 1px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--opus-control-radius, 6px);
+  background: transparent;
+  color: var(--opus-muted, var(--opus-text-muted));
+  cursor: pointer;
+  font-size: 0.78rem;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.feedDelete :global(svg) {
+  width: 0.78rem;
+  height: 0.78rem;
+}
+
+.feedDelete:hover {
+  background: color-mix(in srgb, var(--opus-danger, #ef4444) 12%, transparent);
+  color: var(--opus-danger, #ef4444);
 }
 
 .feedBody {
@@ -560,7 +612,8 @@ button:focus-visible .openChevron {
 }
 
 .timelineCard:focus-visible,
-.feedItem:focus-visible,
+.feedOpen:focus-visible,
+.feedDelete:focus-visible,
 .boardCard:focus-visible,
 .catalogueCard:focus-visible,
 .settingsRow:focus-visible,

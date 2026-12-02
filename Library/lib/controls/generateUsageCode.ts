@@ -2849,7 +2849,6 @@ ${wrapDashboardWidget(
     case "lab-company-directory":
     case "lab-sales-pipeline":
     case "lab-task-workspace":
-    case "lab-notification-centre":
     case "lab-document-manager":
     case "lab-product-catalogue":
     case "lab-quotation-builder":
@@ -2861,6 +2860,14 @@ ${wrapDashboardWidget(
       const variant = slug.replace("lab-", "");
       return `<CrmWorkspaceLab
   variant=${quote(variant)}
+  onAction={(action) => console.log(action)}
+/>`;
+    }
+    case "lab-notification-centre": {
+      const s = settings as ControlSettingsBySlug["lab-notification-centre"];
+      return `<CrmWorkspaceLab
+  variant=${quote("notification-centre")}
+  widgetBackground={${s.showWidgetBackground ?? true}}
   onAction={(action) => console.log(action)}
 />`;
     }

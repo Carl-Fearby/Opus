@@ -3762,6 +3762,20 @@ function SettingsForSlug({
         </div>
       );
     }
+    case "lab-notification-centre": {
+      const s = settings as ControlSettingsBySlug["lab-notification-centre"];
+      return (
+        <div className={shellStyles.settingsGrid}>
+          <SettingToggle
+            label="Widget background"
+            checked={s.showWidgetBackground ?? true}
+            onChange={(showWidgetBackground) =>
+              onChange({ ...s, showWidgetBackground } as ControlSettings)
+            }
+          />
+        </div>
+      );
+    }
     case "lab-company-details": {
       const s = settings as ControlSettingsBySlug["lab-company-details"];
       return (

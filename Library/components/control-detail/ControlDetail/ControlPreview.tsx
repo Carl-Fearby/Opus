@@ -4463,7 +4463,6 @@ function ControlPreviewContent({
     case "lab-company-directory":
     case "lab-sales-pipeline":
     case "lab-task-workspace":
-    case "lab-notification-centre":
     case "lab-document-manager":
     case "lab-product-catalogue":
     case "lab-quotation-builder":
@@ -4474,6 +4473,15 @@ function ControlPreviewContent({
     case "lab-system-configuration": {
       const variant = slug.replace("lab-", "") as CrmWorkspaceLabVariant;
       return <CrmWorkspaceLab variant={variant} />;
+    }
+    case "lab-notification-centre": {
+      const s = settings as ControlSettingsBySlug["lab-notification-centre"];
+      return (
+        <CrmWorkspaceLab
+          variant="notification-centre"
+          widgetBackground={s.showWidgetBackground ?? true}
+        />
+      );
     }
     case "lab-company-details": {
       const s = settings as ControlSettingsBySlug["lab-company-details"];

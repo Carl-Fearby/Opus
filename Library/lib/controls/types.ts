@@ -1528,6 +1528,10 @@ export type DashboardWelcomeSettings = {
 
 export type CrmWorkspaceSettings = Record<string, never>;
 
+export type NotificationCentreSettings = {
+  showWidgetBackground: boolean;
+};
+
 export type ContactDetailsSettings = {
   isStaffRecord: boolean;
   notesActiveTab: "notes" | "activities" | "documents" | "additional";
@@ -2079,7 +2083,7 @@ export type ControlSettingsBySlug = {
     "lab-company-directory": CrmWorkspaceSettings;
     "lab-sales-pipeline": CrmWorkspaceSettings;
     "lab-task-workspace": CrmWorkspaceSettings;
-    "lab-notification-centre": CrmWorkspaceSettings;
+    "lab-notification-centre": NotificationCentreSettings;
     "lab-document-manager": CrmWorkspaceSettings;
     "lab-product-catalogue": CrmWorkspaceSettings;
     "lab-quotation-builder": CrmWorkspaceSettings;
