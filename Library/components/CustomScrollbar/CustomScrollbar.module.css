@@ -195,6 +195,18 @@
   opacity: 1;
 }
 
+.root[data-show-on-hover="true"] > .track,
+.root[data-show-on-hover="true"] > .cornerDot {
+  opacity: 0;
+}
+
+.root[data-show-on-hover="true"][data-hovered="true"] > .track,
+.root[data-show-on-hover="true"][data-hovered="true"] > .cornerDot,
+.root[data-show-on-hover="true"][data-active="true"] > .track,
+.root[data-show-on-hover="true"][data-active="true"] > .cornerDot {
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .track {
     transition: none;

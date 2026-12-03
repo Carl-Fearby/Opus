@@ -29,6 +29,8 @@ export type CustomScrollbarProps = {
   horizontalThumbShape?: CustomScrollbarShape;
   horizontalTrackShape?: CustomScrollbarShape;
   orientation?: CustomScrollbarOrientation;
+  /** Reveals the tracks only while the pointer is over the scrollable area. */
+  showOnHover?: boolean;
   style?: CSSProperties;
   thickness?: number;
   trackInset?: number;
@@ -86,6 +88,7 @@ export function CustomScrollbar({
   horizontalThumbShape = "round",
   horizontalTrackShape = "round",
   orientation = "vertical",
+  showOnHover = false,
   style,
   thickness = 10,
   trackInset = 2,
@@ -104,6 +107,7 @@ export function CustomScrollbar({
   const activityTimer = useRef<number | null>(null);
   const [metrics, setMetrics] = useState(emptyMetrics);
   const [active, setActive] = useState(false);
+  const [hovered, setHovered] = useState(false);
   const [draggingAxis, setDraggingAxis] = useState<Axis | null>(null);
 
   const measure = useCallback(() => {
@@ -141,6 +145,12 @@ export function CustomScrollbar({
     measure();
     showTemporarily();
   }, [measure, showTemporarily]);
+
+  const handlePointerEnter = useCallback(() => {
+    if (showOnHover) setHovered(true);
+  }, [showOnHover]);
+
+  const handlePointerLeave = useCallback(() => setHovered(false), []);
 
   useLayoutEffect(() => {
     if (!viewportSelector) return;
@@ -356,7 +366,11 @@ export function CustomScrollbar({
       data-custom-scrollbar-root=""
       data-horizontal-thumb-shape={horizontalThumbShape}
       data-horizontal-track-shape={horizontalTrackShape}
+      data-hovered={hovered ? "true" : undefined}
       data-orientation={orientation}
+      data-show-on-hover={showOnHover ? "true" : undefined}
+      onPointerEnter={handlePointerEnter}
+      onPointerLeave={handlePointerLeave}
       ref={rootRef}
       style={rootStyle}
       data-vertical-thumb-shape={verticalThumbShape}

@@ -1444,6 +1444,7 @@ export type ScrollAreaSettings = {
   autoHide: boolean;
   maxHeight: number;
   orientation: "vertical" | "horizontal" | "both";
+  showOnHover: boolean;
   thickness: number;
 };
 

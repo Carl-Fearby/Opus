@@ -10,6 +10,8 @@ export type ScrollAreaProps = {
   orientation?: "vertical" | "horizontal" | "both";
   style?: CSSProperties;
   autoHide?: boolean;
+  /** Reveals the scrollbar only while the pointer is over the area. */
+  showOnHover?: boolean;
   thickness?: number;
 };
 
@@ -20,6 +22,7 @@ export function ScrollArea({
   label,
   maxHeight = 240,
   orientation = "vertical",
+  showOnHover = false,
   style,
   thickness,
 }: ScrollAreaProps) {
@@ -30,6 +33,7 @@ export function ScrollArea({
       label={label}
       maxHeight={maxHeight}
       orientation={orientation}
+      showOnHover={showOnHover}
       style={style}
       thickness={thickness}
     >

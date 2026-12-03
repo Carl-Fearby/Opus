@@ -5866,6 +5866,7 @@ function ControlPreviewContent({
               label="Horizontal scrollbar example"
               minThumbSize={s.minThumbSize}
               orientation="horizontal"
+              showOnHover={s.showOnHover}
               thickness={s.thickness}
               trackInset={s.trackInset}
             >
@@ -5889,6 +5890,7 @@ function ControlPreviewContent({
               maxHeight={s.maxHeight}
               minThumbSize={s.minThumbSize}
               orientation="vertical"
+              showOnHover={s.showOnHover}
               thickness={s.thickness}
               trackInset={s.trackInset}
               verticalThumbShape={s.verticalThumbShape}
@@ -5912,6 +5914,7 @@ function ControlPreviewContent({
               label="Two-axis scrollbar example"
               minThumbSize={s.minThumbSize}
               orientation="both"
+              showOnHover={s.showOnHover}
               thickness={s.thickness}
               trackInset={s.trackInset}
               verticalThumbShape={s.verticalThumbShape}
@@ -5939,6 +5942,7 @@ function ControlPreviewContent({
           autoHide={s.autoHide}
           maxHeight={s.maxHeight}
           orientation={s.orientation}
+          showOnHover={s.showOnHover}
           thickness={s.thickness}
         >
           <div style={{ padding: 12, display: "grid", gap: 6 }}>

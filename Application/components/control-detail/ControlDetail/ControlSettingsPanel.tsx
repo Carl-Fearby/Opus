@@ -7166,6 +7166,13 @@ function SettingsForSlug({
               onChange({ ...s, autoHide } as ControlSettings)
             }
           />
+          <SettingToggle
+            label="Show on hover"
+            checked={s.showOnHover}
+            onChange={(showOnHover) =>
+              onChange({ ...s, showOnHover } as ControlSettings)
+            }
+          />
           <SettingInput
             label="Max height"
             type="number"

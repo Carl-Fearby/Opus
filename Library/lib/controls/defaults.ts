@@ -1675,6 +1675,7 @@ export const defaultSettings: ControlSettingsBySlug = {
     autoHide: true,
     maxHeight: 180,
     orientation: "vertical",
+    showOnHover: false,
     thickness: 12,
   },
   "custom-scrollbar": {
@@ -1684,6 +1685,7 @@ export const defaultSettings: ControlSettingsBySlug = {
     maxHeight: 220,
     minThumbSize: 32,
     orientation: "vertical",
+    showOnHover: false,
     thickness: 12,
     trackInset: 2,
     verticalThumbShape: "round",

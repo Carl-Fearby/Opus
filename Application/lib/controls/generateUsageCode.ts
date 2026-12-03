@@ -5139,6 +5139,7 @@ export default function Example() {
   maxHeight={${s.maxHeight}}
   minThumbSize={${s.minThumbSize}}
   orientation="${s.orientation}"
+  showOnHover={${s.showOnHover}}
   thickness={${s.thickness}}
   trackInset={${s.trackInset}}
   verticalThumbShape="${s.verticalThumbShape}"
@@ -5153,7 +5154,7 @@ ${formatScrollAreaContent()}
       const s = settings as ControlSettingsBySlug["scroll-area"];
       return `${importLine(["ScrollArea"])}
 
-<ScrollArea autoHide={${s.autoHide}} maxHeight={${s.maxHeight}} orientation="${s.orientation}" thickness={${s.thickness}}>
+<ScrollArea autoHide={${s.autoHide}} maxHeight={${s.maxHeight}} orientation="${s.orientation}" showOnHover={${s.showOnHover}} thickness={${s.thickness}}>
   <div style={{ padding: 12, display: "grid", gap: 6 }}>
 ${formatScrollAreaContent()}
   </div>
