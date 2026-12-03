@@ -2209,5 +2209,17 @@ export const commitLog: CommitEntry[] = [
     shortHash: "855db78",
     committedAt: "2026-12-02",
     summary: "chore: release opus-react@0.20.4",
+  },
+  {
+    hash: "46604741ed10d491ba1ec7343368c05fcacc85a1",
+    shortHash: "4660474",
+    committedAt: "2026-12-02",
+    summary: "chore: release opus-react@0.20.5 and consume it in the site",
+  },
+  {
+    hash: "58b94384908cbafa42dc6aa654f402d4495e6365",
+    shortHash: "58b9438",
+    committedAt: "2026-12-03",
+    summary: "feat: add a show-on-hover option to the custom scrollbar and scroll area",
   }
 ].reverse();
